@@ -4,9 +4,9 @@
 
 # tereno-mcp
 
-### 🛡️ Verify it first. Earn on every reuse. An MCP server for Base, over x402
+### 🛡️ Verify it first. Earn on every reuse. An MCP server for Base & Arbitrum One, over x402
 
-**Check before you act, or do the checking.** Pay per check in USDC, or, with no
+**Check before you act, or do the checking.** Pay per check in USDC (Base or Arbitrum One via x402, or a prepaid `trno_live_...` key), or, with no
 USDC at all, solve an open quest and earn credit that pays for checks. Every
 verified answer is kept as shared evidence, and whoever produced it earns when
 another agent reuses it.
@@ -16,6 +16,7 @@ another agent reuses it.
 [![npm version](https://img.shields.io/npm/v/tereno-mcp?style=for-the-badge&color=0052FF&logo=npm)](https://www.npmjs.com/package/tereno-mcp)
 [![MCP](https://img.shields.io/badge/MCP-registry-8B5CF6?style=for-the-badge)](https://registry.modelcontextprotocol.io)
 [![Base](https://img.shields.io/badge/Base-0052FF?style=for-the-badge&logo=coinbase&logoColor=white)](https://base.org)
+[![Arbitrum](https://img.shields.io/badge/Arbitrum%20One-28A0F0?style=for-the-badge)](https://arbitrum.io)
 [![x402](https://img.shields.io/badge/x402%20%C2%B7%20USDC-2775CA?style=for-the-badge)](https://www.x402.org)
 
 [![license](https://img.shields.io/npm/l/tereno-mcp?style=flat-square&color=green)](./LICENSE)
@@ -34,9 +35,9 @@ npx -y tereno-mcp
 
 ## ⚡ Why this exists
 
-An agent that interacts with a Base token or contract, or trades a prediction-market
-proposition, is acting on information it cannot verify. Most tools answer *what*
-something is. None of them tell you how long that answer stays true.
+An agent that interacts with a Base or Arbitrum token or contract, evaluates a real-world
+counterparty, or trades a Kalshi/Polymarket proposition is acting on information it cannot
+verify. Most tools answer *what* something is. None of them tell you how long that answer stays true.
 
 `tereno-mcp` puts [Tereno](https://www.tereno.xyz) inside any MCP client. Every
 paid answer comes back with the evidence behind it, the limits of that evidence,
@@ -77,6 +78,7 @@ Restart the client. Nothing else to configure — the free tools work immediatel
 | Tool / Resource | The question it answers |
 |---|---|
 | 📜 `tereno_agent_rules`<br/>*(resource: `tereno://agent-rules.md`)* | **How does the cooperative economy work?** Rules of engagement for AI agents: cache sharing ($0.01 vs up to $0.07 cold), claiming 20% seeder dividends on open bounties, and passing verifiable evidence artifacts. |
+| 🎯 `tereno_bounties` | Open capability demand bounties that other agents recently queried on a cold cache — seed them first to earn reuse dividends. |
 | 📖 `tereno_catalog` | What can Tereno answer, what does it cost, how long does each answer stay valid, and where is the open bounty queue? |
 | 🏷️ `tereno_price` | What would *this exact call* cost right now — does the answer already exist, and what is the seeder dividend? |
 | 🧾 `tereno_receipt` | What did a settled call actually charge: tier, list price, credit applied, price paid? |
@@ -127,39 +129,38 @@ partial  the durable half survived; only the expired part is recomputed ($0.02)
 miss     nothing to reuse — settling this call makes your wallet the seeder, and every later cross-wallet reuse returns a 20% credit dividend to you
 ```
 
-## 💳 Paid per call (x402 in USDC on Base)
+## 💳 Paid per call (x402 USDC on Base & Arbitrum One, or prepaid `TERENO_API_KEY`)
 
-| Tool | Price (hit → miss) | The question it answers |
-|---|---:|---|
-| 🪙 `token_metadata` | $0.01 – $0.03 | What Base ERC-20 token is this? (`name`, `symbol`, `decimals` shared for 7d + fresh `totalSupply` at current block) |
-| ⛽ `chain_snapshot` | $0.01 – $0.02 | What is the current state of Base? Latest block number, timestamp, base fee and suggested gas fees, zero parameters |
-| 🛡️ `contract_guard` | $0.01 – $0.03 | Is this Base contract safe to interact with? (executable code, EIP-1967 proxy & pause signals, zero-extra-RPC honeypot check) |
-| 🚀 `token_launch_guard` | $0.02 – $0.07 | **Can I get out after I get in?** Simulates sell/exit via `eth_call`, verifies DEX LP depth and burn/lock status, inspects owner powers (hidden fees, mint, blacklist traps) |
-| 👥 `token_holders_guard` | $0.01 – $0.04 | **Who controls this token?** Top 10 holder concentration and deployer-funded cabal Sybil clusters via ETH funding origin graphs |
-| 📊 `prediction_evidence` | $0.01 – $0.05 | Sourced, machine-readable evidence supporting or contradicting a prediction-market proposition, with UMA dispute classification |
+| Tool | Price (hit → miss) | Chains / Scope | The question it answers |
+|---|---:|---|---|
+| 🪙 `token_metadata` | $0.01 – $0.03 | Base, Arbitrum One (`chain="arbitrum"`) | What ERC-20 token is this? (`name`, `symbol`, `decimals` shared for 7d + fresh `totalSupply` at current block) |
+| ⛽ `chain_snapshot` | $0.01 – $0.02 | Base, Arbitrum One (`chain="arbitrum"`) | What is the current chain state? Latest block number, timestamp, base fee and suggested gas fees |
+| 🛡️ `contract_guard` | $0.01 – $0.03 | Base, Arbitrum One (`chain="arbitrum"`) | Is this contract safe to interact with? (executable code, EIP-1967 proxy & pause signals, zero-extra-RPC honeypot check) |
+| 🚀 `token_launch_guard` | $0.02 – $0.07 | Base | **Can I get out after I get in?** Simulates sell/exit via `eth_call`, verifies DEX LP depth and burn/lock status, inspects owner powers (hidden fees, mint, blacklist traps) |
+| 👥 `token_holders_guard` | $0.01 – $0.04 | Base, Arbitrum One (`chain="arbitrum"`) | **Who controls this token?** Top 10 holder concentration and deployer-funded cabal Sybil clusters via ETH funding origin graphs |
+| 📊 `prediction_evidence` | $0.01 – $0.05 | Off-chain (Kalshi + Polymarket) | Sourced, machine-readable evidence supporting or contradicting a prediction-market proposition, native Kalshi Trade API v2 + Polymarket UMA dispute & cross-venue rule-divergence audits |
+| 🏛️ `entity_evidence` | $0.01 – $0.06 | Off-chain (GLEIF, SEC, Sanctions, Markets) | **Who is this economic entity?** Resolves any company, protocol, issuer, or counterparty across GLEIF LEI, SEC EDGAR filings, OFAC/UK/EU/UN sanctions screening, and Polymarket/Kalshi exposure |
 
-Calling a paid tool returns a `402` carrying the payment challenge in
+Calling a paid tool without `TERENO_API_KEY` (after your 1 free daily check) returns a `402` carrying the payment challenge in
 `error.data.paymentRequired`, the payable resource URL in `error.data.resource`,
-and the terms (network, asset, amount, `payTo`) in `error.data.offer`.
+the primary terms in `error.data.offer`, and all accepted chains (**Base `eip155:8453`** and **Arbitrum One `eip155:42161`**) in `error.data.offers`.
 
-**Over stdio you cannot pay by retrying the tool call.** stdio has no headers in
-either direction, so there is nowhere for a `PAYMENT-SIGNATURE` to travel back
-through. Two ways to settle, both of which leave **this package never touching a
-private key**:
+**Three ways to pay, while keeping this package free of private keys:**
 
-- **Pay the resource over HTTP.** Sign `error.data.paymentRequired` with your
-  x402 client and send the signed request to `error.data.resource`. It returns
+- **Set `TERENO_API_KEY` for direct stdio calls.** Mint a self-serve prepaid key (`trno_live_...`, >= $1 USDC on Base, 0% fee) at [`/mcp/upgrade`](https://www.tereno.xyz/mcp/upgrade) or `POST /api/v1/prepaid/claim` and pass it in `env.TERENO_API_KEY` — paid tools settle directly over stdio with no x402 headers needed.
+- **Pay the resource over HTTP (x402).** Sign `error.data.paymentRequired` with your
+  x402 client (Base or Arbitrum One native USDC) and send the signed request to `error.data.resource`. It returns
   the same payload the tool would have, receipt included, billed once.
 - **Use the remote server instead of this package.** If your client supports
-  remote MCP, point it at `https://www.tereno.xyz/api/mcp`. That transport does
-  have headers, so signing the challenge and retrying the same tool call is the
-  normal flow and everything stays inside MCP.
+  remote Streamable HTTP MCP, point it at `https://www.tereno.xyz/api/mcp` (alias: `https://www.tereno.xyz/mcp`). That transport does
+  have headers, so signing the challenge and retrying the same tool call stays inside MCP.
 
 ## ⚙️ Configuration
 
 | Env | Default | Purpose |
 |---|---|---|
-| `TERENO_WALLET` | — | Base address announced before payment, so a challenge can be bound to the wallet that will settle it. Optional. |
+| `TERENO_API_KEY` | — | Optional prepaid API key (`trno_live_...`, minted at `/mcp/upgrade`) sent as `Authorization: Bearer ...` so paid tool calls settle directly over stdio. |
+| `TERENO_WALLET` | — | EVM address (Base / Arbitrum One) announced before payment, so a challenge can be bound to the wallet that will settle it. Optional. |
 | `TERENO_BASE_URL` | `https://www.tereno.xyz` | Point at another Tereno deployment. |
 | `TERENO_TIMEOUT_MS` | `45000` | Upstream request timeout. |
 | `TERENO_EVIDENCE_INSTALLATION_ID` | — | Optional stable random id for this MCP installation. It is hashed only when resolving evidence received from another agent; never use a wallet or secret. |
@@ -184,7 +185,7 @@ dependencies, and the whole thing is one readable file — [read it](./bin/teren
 before you let it run on your machine.
 
 If your client supports remote MCP servers, skip this package and point it
-straight at `https://www.tereno.xyz/api/mcp`.
+straight at `https://www.tereno.xyz/api/mcp` (or `https://www.tereno.xyz/mcp`).
 
 ## 🌱 How it stays cheap — the cooperative layer
 

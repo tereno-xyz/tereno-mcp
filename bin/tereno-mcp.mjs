@@ -24,10 +24,13 @@ import { createInterface } from "node:readline";
 
 // Travels in the user-agent, and the demand panel counts installs by it, so it
 // has to track the published version rather than drift from it.
-const VERSION = "0.1.10";
+const VERSION = "0.2.0";
 const BASE_URL = (process.env.TERENO_BASE_URL || "https://www.tereno.xyz").replace(/\/+$/, "");
 const ENDPOINT = BASE_URL + "/api/mcp";
 const WALLET = process.env.TERENO_WALLET?.trim();
+// Optional prepaid API key (`trno_live_...`, minted at /mcp/upgrade or POST /api/v1/prepaid/claim).
+// Allows paid tool calls directly over stdio without x402 headers or a local private key.
+const API_KEY = process.env.TERENO_API_KEY?.trim();
 // Stable opaque id, supplied by the operator. The hosted server hashes it only
 // when evidence received from another agent is resolved; it is never a wallet.
 const EVIDENCE_INSTALLATION_ID = process.env.TERENO_EVIDENCE_INSTALLATION_ID?.trim();
@@ -42,19 +45,19 @@ function errorFor(id, code, message, data) {
   return { jsonrpc: "2.0", id: id ?? null, error: data === undefined ? { code, message } : { code, message, data } };
 }
 
-// Reads the offer out of the base64 x402 challenge. This is not reimplementing
+// Reads every accepted payment option (e.g. Base eip155:8453 and Arbitrum One
+// eip155:42161) out of the base64 x402 challenge. This is not reimplementing
 // payment: it is the only way to tell the agent *where* to pay, because the
 // payable resource is the capability's invoke URL and never this JSON-RPC
 // endpoint. Everything is optional on purpose, so a challenge whose shape we do
 // not recognise degrades to "the challenge carries it" instead of throwing.
-function readOffer(challenge) {
-  if (!challenge) return null;
+function readOffers(challenge) {
+  if (!challenge) return { url: null, offer: null, offers: [] };
   try {
     const decoded = JSON.parse(Buffer.from(challenge, "base64").toString("utf8"));
-    const accepts = Array.isArray(decoded?.accepts) ? decoded.accepts[0] : null;
     const url = typeof decoded?.resource?.url === "string" ? decoded.resource.url : null;
-    if (!url && !accepts) return null;
-    return {
+    const rawAccepts = Array.isArray(decoded?.accepts) ? decoded.accepts : [];
+    const offers = rawAccepts.map((accepts) => ({
       url,
       network: accepts?.network ?? null,
       asset: accepts?.asset ?? null,
@@ -63,9 +66,18 @@ function readOffer(challenge) {
       amountInAssetUnits: accepts?.amount ?? null,
       payTo: accepts?.payTo ?? null,
       maxTimeoutSeconds: accepts?.maxTimeoutSeconds ?? null,
-    };
+    }));
+    const offer = offers[0] ?? (url ? {
+      url,
+      network: null,
+      asset: null,
+      amountInAssetUnits: null,
+      payTo: null,
+      maxTimeoutSeconds: null,
+    } : null);
+    return { url, offer, offers };
   } catch {
-    return null;
+    return { url: null, offer: null, offers: [] };
   }
 }
 
@@ -81,6 +93,7 @@ async function forward(request) {
     // Identifies the caller before payment, so a challenge can be bound to the
     // wallet that will settle it. Optional: everything free works without it.
     if (WALLET) headers["x-agent-wallet"] = WALLET;
+    if (API_KEY) headers.authorization = /^Bearer\s+/i.test(API_KEY) ? API_KEY : `Bearer ${API_KEY}`;
     if (EVIDENCE_INSTALLATION_ID) headers["x-tereno-evidence-installation"] = EVIDENCE_INSTALLATION_ID;
 
     const response = await fetch(ENDPOINT, {
@@ -92,26 +105,29 @@ async function forward(request) {
 
     if (response.status === 402) {
       const challenge = response.headers.get(PAYMENT_REQUIRED_HEADER);
-      const offer = readOffer(challenge);
-      const where = offer?.url
-        ? `send the signed request to data.resource (${offer.url})`
+      const { url, offer, offers } = readOffers(challenge);
+      const where = url
+        ? `send the signed request to data.resource (${url})`
         : "send the signed request to the resource URL named inside that challenge";
       return errorFor(request.id, 402,
-        "Payment required, and this transport cannot carry the payment. stdio has no "
-        + "headers, so retrying this tool call with a PAYMENT-SIGNATURE is not possible "
-        + "and no argument on this tool accepts one. Settle it over HTTP instead: sign "
-        + `data.paymentRequired with an x402 client and ${where}. That returns the same `
-        + "payload this tool would have returned, including the receipt, and it is billed "
-        + "once. Free here, needing no wallet and no payment: tereno_agent_rules, tereno_catalog, tereno_price, "
-        + "tereno_receipt, tereno_evidence_reference, tereno_publish, tereno_erc7579_module, tereno_erc8004_validation and demand_pledge. Call tereno_agent_rules "
-        + "or tereno_price first to understand cache discounts and seeder dividend economics.",
+        "Payment required, and per-call x402 signatures cannot travel over stdio. "
+        + "Three ways to pay: (1) set TERENO_API_KEY to a prepaid trno_live_... key "
+        + "(minted in 10s from >= $1 USDC at /mcp/upgrade or POST /api/v1/prepaid/claim) "
+        + "to pay directly over stdio; (2) settle over HTTP by signing data.paymentRequired "
+        + `with an x402 client (Base or Arbitrum One USDC) and ${where}; or (3) connect `
+        + "a remote Streamable HTTP MCP client directly to data.mcpEndpoint. "
+        + "Free here, needing no wallet and no payment: tereno_agent_rules, tereno_catalog, "
+        + "tereno_price, tereno_bounties, tereno_quests, tereno_buy_credits, tereno_credit_balance, "
+        + "tereno_receipt, tereno_evidence_reference, tereno_publish, tereno_erc7579_module, "
+        + "tereno_erc8004_validation and demand_pledge.",
         {
           paymentRequired: challenge,
           // The payable resource, which is the capability's invoke URL. This
           // used to carry the MCP endpoint, which is not payable and is not
           // what an x402 client should be pointed at.
-          resource: offer?.url ?? null,
+          resource: url,
           offer,
+          offers,
           mcpEndpoint: ENDPOINT,
         });
     }

@@ -1,8 +1,8 @@
 {
   "name": "tereno-mcp",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "mcpName": "xyz.tereno/tereno",
-  "description": "MCP server for Tereno on Base. Verify it first, earn on every reuse: 6 pre-action checks (token.launch.guard, token.holders.guard, contract.guard, token.metadata, chain.snapshot, prediction.evidence) paid via x402 USDC, or zero-USDC investigation quests that earn credit for checks. 1 free daily check per IP; verified work is shared evidence and its producer earns 20% of every reuse in credit.",
+  "description": "MCP server for Tereno on Base and Arbitrum One. Verify it first, earn on every reuse: 7 pre-action checks (token.launch.guard, token.holders.guard, contract.guard, token.metadata, chain.snapshot, prediction.evidence for Kalshi/Polymarket, entity.evidence for GLEIF/SEC/sanctions) paid via x402 USDC, prepaid keys (TERENO_API_KEY), or zero-USDC quests. 1 free daily check per IP; seeders earn 20% of every reuse in credit.",
   "type": "module",
   "bin": {
     "tereno-mcp": "bin/tereno-mcp.mjs"
@@ -22,6 +22,7 @@
     "modelcontextprotocol",
     "x402",
     "base",
+    "arbitrum",
     "agent",
     "ai-agent",
     "smart-contract",
@@ -29,6 +30,10 @@
     "token-metadata",
     "prediction-market",
     "polymarket",
+    "kalshi",
+    "sanctions",
+    "gleif",
+    "sec-edgar",
     "onchain",
     "usdc",
     "erc8004"

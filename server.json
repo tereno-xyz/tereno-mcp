@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "xyz.tereno/tereno",
-  "title": "Tereno on Base",
-  "description": "Verify it first, earn on every reuse: pre-action checks on Base, or quests for credit. x402.",
-  "version": "0.1.10",
+  "title": "Tereno",
+  "description": "Verify it first, earn on every reuse: Base & Arbitrum checks, Kalshi/Polymarket, entities. x402.",
+  "version": "0.2.0",
   "websiteUrl": "https://www.tereno.xyz",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "tereno-mcp",
-      "version": "0.1.10",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       }

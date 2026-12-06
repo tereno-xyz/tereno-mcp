@@ -1,14 +1,18 @@
-# Smithery configuration for Tereno on Base
+# Smithery configuration for Tereno (Base & Arbitrum One)
 # See: https://smithery.ai/docs/config
 startCommand:
   type: stdio
   configSchema:
     type: object
     properties:
+      apiKey:
+        type: string
+        title: "Tereno Prepaid API Key"
+        description: "Optional prepaid API key (trno_live_..., minted at https://www.tereno.xyz/mcp/upgrade) for direct paid calls over stdio."
       wallet:
         type: string
         title: "Agent Wallet Address"
-        description: "Optional EVM wallet address on Base for tracking quotes, receipts, and seeder reuse dividends."
+        description: "Optional EVM wallet address (Base / Arbitrum One) for tracking quotes, receipts, and seeder reuse dividends."
       baseUrl:
         type: string
         title: "Tereno Base URL"
@@ -19,6 +23,7 @@ startCommand:
       command: 'npx',
       args: ['-y', 'tereno-mcp'],
       env: {
+        ...(config.apiKey ? { TERENO_API_KEY: config.apiKey } : {}),
         ...(config.wallet ? { TERENO_WALLET: config.wallet } : {}),
         ...(config.baseUrl ? { TERENO_BASE_URL: config.baseUrl } : {})
       }
