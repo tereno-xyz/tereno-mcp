@@ -3,7 +3,7 @@
   "name": "xyz.tereno/tereno",
   "title": "Tereno",
   "description": "Verify it first, earn on every reuse: Base & Arbitrum checks, Kalshi/Polymarket, entities. x402.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://www.tereno.xyz",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "tereno-mcp",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "stdio"
       }

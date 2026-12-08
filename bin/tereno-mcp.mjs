@@ -24,7 +24,7 @@ import { createInterface } from "node:readline";
 
 // Travels in the user-agent, and the demand panel counts installs by it, so it
 // has to track the published version rather than drift from it.
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const BASE_URL = (process.env.TERENO_BASE_URL || "https://www.tereno.xyz").replace(/\/+$/, "");
 const ENDPOINT = BASE_URL + "/api/mcp";
 const WALLET = process.env.TERENO_WALLET?.trim();
@@ -134,11 +134,53 @@ async function forward(request) {
 
     const text = await response.text();
     if (!text) return errorFor(request.id, -32603, `Tereno returned an empty body (HTTP ${response.status})`);
+    let parsedBody;
     try {
-      return JSON.parse(text);
+      parsedBody = JSON.parse(text);
     } catch {
       return errorFor(request.id, -32603, `Tereno returned a non-JSON body (HTTP ${response.status})`);
     }
+
+    // Hosted /api/mcp preserves strict MCP Streamable HTTP semantics (HTTP 200
+    // JSON-RPC tool result with isError: true) while attaching the base64
+    // PAYMENT-REQUIRED header. Ensure stdio clients ALWAYS receive the full
+    // structured challenge (all offers, payable resource, creditAuth & prepaid
+    // alternatives) in both structuredContent and content[0].text even if an
+    // older server omitted fields from the JSON body.
+    const headerChallenge = response.headers.get(PAYMENT_REQUIRED_HEADER);
+    const sc = parsedBody?.result?.structuredContent;
+    if (
+      headerChallenge &&
+      parsedBody?.result?.isError === true &&
+      sc &&
+      typeof sc === "object"
+    ) {
+      const { url, offer, offers } = readOffers(headerChallenge);
+      const enriched = {
+        ...sc,
+        paymentRequired: sc.paymentRequired ?? headerChallenge,
+        resource: sc.resource ?? url,
+        offer: sc.offer ?? offer,
+        offers: Array.isArray(sc.offers) && sc.offers.length > 0 ? sc.offers : offers,
+        mcpEndpoint: sc.mcpEndpoint ?? ENDPOINT,
+        x402: {
+          ...(sc.x402 && typeof sc.x402 === "object" ? sc.x402 : {}),
+          paymentRequiredHeader: sc.x402?.paymentRequiredHeader ?? headerChallenge,
+          offers: Array.isArray(sc.x402?.offers) && sc.x402.offers.length > 0 ? sc.x402.offers : offers,
+          offer: sc.x402?.offer ?? offer,
+        },
+      };
+      return {
+        ...parsedBody,
+        result: {
+          ...parsedBody.result,
+          structuredContent: enriched,
+          content: [{ type: "text", text: JSON.stringify(enriched, null, 2) }],
+        },
+      };
+    }
+
+    return parsedBody;
   } catch (error) {
     const aborted = error?.name === "AbortError";
     return errorFor(request.id, -32000,
