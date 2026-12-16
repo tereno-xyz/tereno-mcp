@@ -1,6 +1,6 @@
 {
   "name": "tereno-mcp",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "mcpName": "xyz.tereno/tereno",
   "description": "MCP server for Tereno (29 live tools). Verify it first, earn on every reuse: 7 pre-action checks (token.launch.guard, token.holders.guard, contract.guard, token.metadata, chain.snapshot, prediction.evidence for Kalshi/Polymarket, entity.evidence for GLEIF/SEC/sanctions) + free work.discovery paid via x402 USDC (Base, Arbitrum One, Polygon PoS, Arc), MPP Tempo, prepaid keys (TERENO_API_KEY), or zero-USDC quests. 1 free daily check per IP; seeders earn 20% reuse dividends in credit.",
   "type": "module",

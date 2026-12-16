@@ -1,18 +1,18 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="images/banner-light.png" />
-  <img src="images/banner-dark.png" alt="Tereno — Verifiable evidence for autonomous agents" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/banner-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/banner-light.png" />
+  <img src="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/banner-dark.png" alt="Tereno — Verifiable evidence for autonomous agents" width="100%" />
 </picture>
 
 <br/>
 <br/>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/lockup-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="images/lockup-light.png" />
-  <img src="images/lockup-dark.png" alt="Tereno" width="220" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/lockup-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/lockup-light.png" />
+  <img src="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/lockup-dark.png" alt="Tereno" width="220" />
 </picture>
 
 # tereno-mcp
@@ -187,9 +187,9 @@ Safety is a public good with a private cost. By making the first computation ear
 
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/tagline-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="images/tagline-light.png" />
-  <img src="images/tagline-dark.png" alt="Stop computing alone. Share the work." width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/tagline-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/tagline-light.png" />
+  <img src="https://raw.githubusercontent.com/tereno-xyz/tereno-mcp/main/images/tagline-dark.png" alt="Stop computing alone. Share the work." width="100%" />
 </picture>
 </div>
 

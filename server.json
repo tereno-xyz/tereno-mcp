@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "xyz.tereno/tereno",
   "title": "Tereno",
-  "description": "Verify it first, earn on every reuse: Base & Arbitrum checks, Kalshi/Polymarket, entities. x402.",
-  "version": "0.2.1",
+  "description": "Verify it first, earn on every reuse: Base, Arbitrum, Polygon, Kalshi/Polymarket, entities. x402.",
+  "version": "0.2.2",
   "websiteUrl": "https://www.tereno.xyz",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "tereno-mcp",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "transport": {
         "type": "stdio"
       }
