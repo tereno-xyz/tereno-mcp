@@ -2,7 +2,7 @@
   "name": "tereno-mcp",
   "version": "0.2.1",
   "mcpName": "xyz.tereno/tereno",
-  "description": "MCP server for Tereno on Base and Arbitrum One. Verify it first, earn on every reuse: 7 pre-action checks (token.launch.guard, token.holders.guard, contract.guard, token.metadata, chain.snapshot, prediction.evidence for Kalshi/Polymarket, entity.evidence for GLEIF/SEC/sanctions) paid via x402 USDC, prepaid keys (TERENO_API_KEY), or zero-USDC quests. 1 free daily check per IP; seeders earn 20% of every reuse in credit.",
+  "description": "MCP server for Tereno (29 live tools). Verify it first, earn on every reuse: 7 pre-action checks (token.launch.guard, token.holders.guard, contract.guard, token.metadata, chain.snapshot, prediction.evidence for Kalshi/Polymarket, entity.evidence for GLEIF/SEC/sanctions) + free work.discovery paid via x402 USDC (Base, Arbitrum One, Polygon PoS, Arc), MPP Tempo, prepaid keys (TERENO_API_KEY), or zero-USDC quests. 1 free daily check per IP; seeders earn 20% reuse dividends in credit.",
   "type": "module",
   "bin": {
     "tereno-mcp": "bin/tereno-mcp.mjs"
@@ -23,6 +23,9 @@
     "x402",
     "base",
     "arbitrum",
+    "polygon",
+    "mpp",
+    "work-discovery",
     "agent",
     "ai-agent",
     "smart-contract",

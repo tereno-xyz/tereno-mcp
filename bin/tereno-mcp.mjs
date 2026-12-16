@@ -114,9 +114,10 @@ async function forward(request) {
         + "Three ways to pay: (1) set TERENO_API_KEY to a prepaid trno_live_... key "
         + "(minted in 10s from >= $1 USDC at /mcp/upgrade or POST /api/v1/prepaid/claim) "
         + "to pay directly over stdio; (2) settle over HTTP by signing data.paymentRequired "
-        + `with an x402 client (Base or Arbitrum One USDC) and ${where}; or (3) connect `
+        + `with an x402 client (Base, Arbitrum One, or Polygon PoS USDC) and ${where}; or (3) connect `
         + "a remote Streamable HTTP MCP client directly to data.mcpEndpoint. "
-        + "Free here, needing no wallet and no payment: tereno_agent_rules, tereno_catalog, "
+        + "Free here, needing no wallet and no payment: tereno_work_discovery, tereno_work_authorize, "
+        + "tereno_work_reference, tereno_work_feed, tereno_agent_rules, tereno_catalog, "
         + "tereno_price, tereno_bounties, tereno_quests, tereno_buy_credits, tereno_credit_balance, "
         + "tereno_receipt, tereno_evidence_reference, tereno_publish, tereno_erc7579_module, "
         + "tereno_erc8004_validation and demand_pledge.",
